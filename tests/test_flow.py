@@ -3,13 +3,14 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.carburant_holm.const import DOMAIN
 
 
 def rec(i, ville="Lille", lat=50.63, lon=3.06, cp="59000", prix=1.8):
-    return {"id": i, "ville": ville, "cp": cp, "adresse": f"{i} rue X", "geom": {"lat": lat, "lon": lon}, "gazole_prix": prix, "gazole_maj": "2026-09-30T08:00:00+02:00"}
+    return {"id": i, "ville": ville, "cp": cp, "adresse": f"{i} rue X", "geom": {"lat": lat, "lon": lon}, "gazole_prix": prix, "gazole_maj": dt_util.now().isoformat()}
 
 
 class FakeOsm:
@@ -66,3 +67,19 @@ async def test_coordinateur_suit_le_deplacement(hass: HomeAssistant, fakes):
     await hass.async_block_till_done()
     assert zone_mock.await_count > n
     assert round(coord.lat, 2) == 50.70
+
+
+async def test_filtre_enseignes_assistant_et_capteur(hass: HomeAssistant, fakes):
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"location": {"latitude": 50.63, "longitude": 3.06, "radius": 5000}, "fuels": ["gazole"], "max_age_days": 30, "scan_interval": 30})
+    assert r["step_id"] == "favorites"
+    brands = r["data_schema"].schema["brands"].config["options"]
+    assert brands[0] == {"value": "systeme_u", "label": "Système U (2)"}
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"brands": ["leclerc"], "include_unbranded": False})
+    assert r["type"] == "create_entry" and r["options"]["brands"] == ["leclerc"] and r["options"]["include_unbranded"] is False
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    coord = entry.runtime_data
+    assert coord.data["stats"]["gazole"]["count"] == 0   # aucune station E.Leclerc : pas de meilleur prix
+    assert list(coord.best_by_brand("gazole")) == ["Système U"]

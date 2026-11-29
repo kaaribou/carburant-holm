@@ -79,7 +79,7 @@ class BestPriceSensor(_Base):
     """Prix le plus bas de la zone pour un carburant."""
 
     _attr_icon = "mdi:gas-station"
-    _unrecorded_attributes = frozenset({"top", "latitude", "longitude", "address"})
+    _unrecorded_attributes = frozenset({"top", "latitude", "longitude", "address", "by_brand", "brands_filter"})
 
     def __init__(self, coord: FuelCoordinator, fuel: str) -> None:
         super().__init__(coord, fuel)
@@ -118,6 +118,8 @@ class BestPriceSensor(_Base):
             "trend_1d": s.get("trend_1d"),
             "trend_7d": s.get("trend_7d"),
             "top": self.coordinator.top(self.fuel),
+            "brands_filter": self.coordinator.brands or None,
+            "by_brand": self.coordinator.best_by_brand(self.fuel),
         }
 
 

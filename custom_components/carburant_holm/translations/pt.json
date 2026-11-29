@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Postos favoritos",
+        "title": "Postos favoritos e marcas",
         "description": "{count} postos encontrados num raio de {radius} km. Fixe os seus postos habituais: terão sensores próprios (preço, posição, diferença para o melhor preço) e um histórico.\n\n**Posto fora da zona?** Escreva uma localidade ou código postal na pesquisa e valide.\n\n{info}",
         "data": {
           "favorites": "Postos favoritos",
           "search": "Procurar um posto fora da zona (localidade ou código postal)",
-          "add": "Resultados da pesquisa (marque para adicionar aos favoritos)"
+          "add": "Resultados da pesquisa (marque para adicionar aos favoritos)",
+          "brands": "Marcas consideradas para o melhor preço",
+          "include_unbranded": "Incluir postos sem marca identificada"
         },
         "data_description": {
-          "search": "Deixe vazio para terminar; os postos marcados nos resultados são adicionados."
+          "search": "Deixe vazio para terminar; os postos marcados nos resultados são adicionados.",
+          "brands": "Vazio = todas as marcas. Caso contrário, o melhor preço, a média e a classificação da zona só consideram estas marcas (número entre parênteses = postos da área).",
+          "include_unbranded": "Útil quando o OpenStreetMap não conhece a marca de um posto."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Postos favoritos",
+        "title": "Postos favoritos e marcas",
         "description": "{count} postos num raio de {radius} km. Para adicionar um posto fora da zona, escreva uma localidade ou código postal e valide.\n\n{info}",
         "data": {
           "favorites": "Postos favoritos",
           "search": "Procurar um posto fora da zona (localidade ou código postal)",
-          "add": "Resultados da pesquisa (marque para adicionar aos favoritos)"
+          "add": "Resultados da pesquisa (marque para adicionar aos favoritos)",
+          "brands": "Marcas consideradas para o melhor preço",
+          "include_unbranded": "Incluir postos sem marca identificada"
         },
         "data_description": {
-          "search": "Deixe vazio para terminar; os postos marcados nos resultados são adicionados."
+          "search": "Deixe vazio para terminar; os postos marcados nos resultados são adicionados.",
+          "brands": "Vazio = todas as marcas. Caso contrário, o melhor preço, a média e a classificação da zona só consideram estas marcas (número entre parênteses = postos da área).",
+          "include_unbranded": "Útil quando o OpenStreetMap não conhece a marca de um posto."
         }
       },
       "zone_mobile": {

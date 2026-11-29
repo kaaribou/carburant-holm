@@ -28,6 +28,7 @@ Carburant HOLM est une intégration **Home Assistant** qui suit en continu les *
   - réglable : itinéraire, fiche détaillée, ou **lecture seule** (aucun lien) ;
   - un toucher sur le **prix** ouvre toujours l'**historique** de la station.
 - 🗺️ **Carte des stations** : toutes les stations de la zone sur une carte, avec leur prix ; la moins chère en vert, vos favorites marquées d'une étoile.
+- 🏷️ **Filtre par enseigne** : TotalEnergies, E.Leclerc, Intermarché… ne gardez que les enseignes où vous faites le plein (carte de fidélité, habitude) ; le meilleur prix, la moyenne et le classement ne tiennent compte que d'elles, dans les capteurs et/ou dans la carte.
 - 💶 **Coût du plein** : renseignez la taille de vos réservoirs, la carte affiche le prix du plein et les écarts en euros (« +3,85 € sur 55 L ») au lieu des centimes par litre.
 - 🔤 **Stations homonymes distinguées** : deux « Super U Poitiers » affichent leur adresse.
 - 🏷️ **Noms, enseignes et logos automatiques**, sans rien saisir (OpenStreetMap et Wikimedia).
@@ -42,7 +43,24 @@ Données officielles : flux instantané v2 du Ministère de l'Économie ([data.e
 |---|---|---|
 | ![Carte complète](docs/images/carte-complete.png) | ![Carte compacte](docs/images/carte-compacte.png) | ![Favorites](docs/images/carte-compacte-favorites.png) |
 
-### 🆕 Nouveautés de la 1.7.1
+### 🆕 Nouveautés de la 1.8.0
+
+- 🏷️ **Filtre par enseigne** ([#18](https://github.com/kaaribou/carburant-holm/issues/18)) : choisissez les enseignes qui vous intéressent (TotalEnergies, E.Leclerc, Intermarché, Système U, Avia…).
+  - **Dans la zone** (*Configurer*, étape *Stations favorites et enseignes*) : les capteurs **Meilleur prix** et **Prix moyen**, le classement et la carte de cette zone ne tiennent compte que de ces enseignes. Idéal pour une **zone mobile** : « la station E.Leclerc ou Intermarché la moins chère autour de moi ».
+  - **Dans la carte** (section *Enseignes* de l'éditeur) : une carte peut n'afficher que certaines enseignes, même si la zone les suit toutes. Une pastille 🔽 rappelle le filtre dans l'en-tête.
+  - Les variantes d'un même réseau sont regroupées : *Total Access* et *TotalEnergies*, *Super U* / *Hyper U* / *U Express*, *Carrefour Market* / *Carrefour Contact*…
+  - Option **Inclure les stations sans enseigne identifiée** (quand OpenStreetMap ne connaît pas l'enseigne d'une station).
+  - Nouvel attribut **`by_brand`** sur les capteurs *Meilleur prix* : le meilleur prix de **chaque** enseigne de la zone, pour vos templates et automatisations.
+
+| Filtre dans la carte et dans la zone | Vue compacte filtrée |
+|---|---|
+| ![Toutes enseignes, filtre de la carte, filtre de la zone](docs/images/enseignes-cartes.png) | ![Vue compacte avec filtre](docs/images/enseignes-compacte.png) |
+
+| Réglage de la zone | Éditeur de la carte |
+|---|---|
+| ![Enseignes retenues dans les options de la zone](docs/images/enseignes-options.png) | ![Section Enseignes de l'éditeur](docs/images/enseignes-editeur.png) |
+
+### Nouveautés de la 1.7.1
 
 - 🗺️ **Carte des stations : fin du message « Access blocked »**. Home Assistant n'indique pas aux autres sites de quelle page vient une demande, et OpenStreetMap refuse désormais les fonds de carte demandés ainsi. La carte envoie maintenant l'adresse de votre Home Assistant (sans le chemin de la page), comme l'exige la politique d'usage d'OpenStreetMap.
 - 🧩 Nouvelles options `map_tiles` et `map_attribution` pour utiliser un autre fond de carte (par exemple un fournisseur avec votre propre clé).
@@ -99,6 +117,7 @@ Données officielles : flux instantané v2 du Ministère de l'Économie ([data.e
 - [Entités créées](#entités-créées)
 - [La carte `holm-fuel-card`](#la-carte-holm-fuel-card)
   - [Carte des stations](#carte-des-stations)
+  - [Filtrer par enseigne](#filtrer-par-enseigne)
   - [Coût du plein](#coût-du-plein)
   - [Fond de la carte et card_mod](#fond-de-la-carte-et-card_mod)
 - [Exemples d'automatisations](#exemples-dautomatisations)
@@ -159,7 +178,7 @@ Copiez le dossier `custom_components/carburant_holm` dans `/config/custom_compon
 | 1. Zone | Donnez un **nom** (ex. *Maison*, *Travail*). Laissez **Ville** vide pour centrer sur votre domicile, tapez une **ville / un code postal**, ou choisissez une **personne / un téléphone** pour une **zone mobile**. |
 | 2. Commune | Si plusieurs communes correspondent, choisissez la bonne (recherche via geo.api.gouv.fr). |
 | 3. Carte | **Déplacez le point** et **ajustez le cercle** : toutes les stations dans ce rayon sont comparées (zone mobile : seulement le rayon). Choisissez les **carburants**, l'**âge maximum d'un prix** (défaut 7 jours) et la **fréquence d'actualisation** (10 min à 24 h, défaut 30 min). |
-| 4. Favorites | Cochez vos stations habituelles dans la liste (nom, ville, distance et prix actuels affichés). **Station hors zone** : tapez une commune ou un code postal dans la recherche et validez, ses stations s'ajoutent à la liste (« hors zone »). |
+| 4. Favorites et enseignes | Cochez vos stations habituelles dans la liste (nom, ville, distance et prix actuels affichés). **Station hors zone** : tapez une commune ou un code postal dans la recherche et validez, ses stations s'ajoutent à la liste (« hors zone »). **Enseignes** : laissez vide pour comparer toutes les stations, ou choisissez les enseignes retenues pour le meilleur prix (voir [Filtrer par enseigne](#filtrer-par-enseigne)). |
 
 ### Zone mobile
 
@@ -177,6 +196,8 @@ Vous pouvez créer **autant de zones que vous voulez** : chaque zone est une ent
 | Ignorer les prix plus vieux que | 7 jours | Un prix non mis à jour depuis plus longtemps n'entre pas dans le meilleur prix / la moyenne. |
 | Actualisation | 30 min | Fréquence d'interrogation de l'API (les stations publient en général plusieurs fois par jour). |
 | Stations favorites | — | Stations avec capteurs dédiés et historique, même hors de la zone. |
+| Enseignes retenues pour le meilleur prix | toutes | Si vous en choisissez, le meilleur prix, la moyenne, le classement (et le rang des favorites) ne tiennent compte que de ces enseignes. Liste : enseignes présentes dans la zone (avec leur nombre de stations), puis les grands réseaux. |
+| Inclure les stations sans enseigne identifiée | oui | Avec un filtre d'enseignes, garde aussi les stations dont l'enseigne est inconnue d'OpenStreetMap. |
 
 ---
 
@@ -186,7 +207,7 @@ Vous pouvez créer **autant de zones que vous voulez** : chaque zone est une ent
 
 1. Renommer la zone et/ou taper une **nouvelle ville** pour la recentrer (laisser vide = garder le centre actuel), ou choisir une **personne / un téléphone** pour en faire une **zone mobile** (vider le champ pour revenir à une zone fixe) ;
 2. Ajuster le **point / rayon** (zone mobile : le rayon), les **carburants**, l'âge max et l'actualisation ;
-3. Mettre à jour les **favorites** ; pour une **station hors zone**, tapez une commune ou un code postal dans la recherche, validez, cochez les stations trouvées et validez à nouveau.
+3. Mettre à jour les **favorites** ; pour une **station hors zone**, tapez une commune ou un code postal dans la recherche, validez, cochez les stations trouvées et validez à nouveau. Choisir les **enseignes** retenues pour le meilleur prix (vide = toutes).
 
 L'intégration se recharge automatiquement.
 
@@ -200,8 +221,10 @@ Chaque zone crée un appareil **« Carburant *Nom* »** et, pour chaque favorite
 
 | Entité | État | Principaux attributs |
 |---|---|---|
-| `sensor.carburant_<zone>_meilleur_prix_<carburant>` | Prix le plus bas de la zone (€/L) | `station`, `brand`, `address`, `city`, `distance_km`, `latitude`, `longitude`, `updated`, `average`, `max`, `stations_count`, `trend_1d`, `trend_7d`, `top` (5 moins chères), image = logo de l'enseigne |
+| `sensor.carburant_<zone>_meilleur_prix_<carburant>` | Prix le plus bas de la zone (€/L) | `station`, `brand`, `address`, `city`, `distance_km`, `latitude`, `longitude`, `updated`, `average`, `max`, `stations_count`, `trend_1d`, `trend_7d`, `top` (5 moins chères), `brands_filter` (enseignes retenues, ou vide), `by_brand` (meilleur prix de chaque enseigne de la zone : `price`, `station`, `station_id`, `distance_km`), image = logo de l'enseigne |
 | `sensor.carburant_<zone>_prix_moyen_<carburant>` | Prix moyen de la zone (€/L) | `stations_count`, `max` |
+
+Avec un filtre d'enseignes sur la zone, ces deux capteurs (et `top`, `stations_count`, `rank`, `delta_vs_best`…) ne comptent que les stations des enseignes retenues. `by_brand`, lui, liste toujours toutes les enseignes.
 
 ### Par station favorite et par carburant
 
@@ -260,6 +283,25 @@ Avec le bouton 🗺 (vues complète et compacte) ou la présentation **Carte** (
 
 La carte montre toutes les stations du classement et vos favorites (ou seulement vos favorites avec *uniquement mes favorites*). En sombre, le plan est assombri pour aller avec la carte. Le plan et la bibliothèque [Leaflet](https://leafletjs.com) sont chargés depuis internet au premier affichage de la carte.
 
+### Filtrer par enseigne
+
+Deux niveaux, utilisables ensemble :
+
+- **Zone** (*Configurer* → *Stations favorites et enseignes*) : agit sur les **capteurs** et sur toutes les cartes de la zone. Pour une zone mobile, c'est ce qui vous donne « la station de mes enseignes la moins chère, là où je suis ».
+- **Carte** (éditeur → section **Enseignes**) : agit sur cette carte seulement. Le filtre de la carte remplace celui de la zone (il peut afficher une enseigne que la zone écarte). La liste propose les enseignes présentes dans vos zones, les plus représentées d'abord, avec leur nombre de stations.
+
+| Élément | À quoi il sert |
+|---|---|
+| **Pastille 🔽 « E.Leclerc, Intermarché »** sous le titre (vue complète) | Rappelle qu'un filtre est actif ; au-delà de deux enseignes, elle indique « 3 enseignes ». Survolez-la pour la liste complète. |
+| **Pastille 🔽 2** à côté du titre (vue compacte) | Même chose, en version courte : le nombre d'enseignes retenues. |
+| **« Moins cher de tes enseignes »** | Remplace « Moins cher de la zone » au-dessus de la station la moins chère quand un filtre est actif. |
+| **« 5 stations »** dans l'en-tête | Nombre de stations comparées, après filtre. |
+| **Classement et écarts** | Calculés sur les seules enseignes retenues (rang, barre, écart au premier, moyenne). |
+| **Favorite hors filtre** | Toujours affichée dans *Tes stations*, avec un rang « – » puisqu'elle n'entre pas dans le classement. |
+| **Courbe et tendance 7 j** | Restent celles de toute la zone (l'historique n'est pas tenu par enseigne). |
+
+Les variantes d'un même réseau sont regroupées sous un seul nom : TotalEnergies (Total, Total Access, Elf, Elan), E.Leclerc, Intermarché, Système U (Super U, Hyper U, U Express…), Carrefour (Market, Contact…), Auchan, Casino, Esso, BP, Shell, Avia, Eni / Agip, Dyneff, Cora, Match, Lidl, Netto, AD, Vito, Alvéa. Les autres enseignes apparaissent telles qu'OpenStreetMap les nomme.
+
 ### Coût du plein
 
 Dans l'éditeur, section **Plein et réservoirs**, indiquez la contenance de vos réservoirs (en litres) pour les carburants voulus. Un carburant sans réservoir garde l'affichage au litre.
@@ -301,6 +343,8 @@ Avec **Coût du plein seulement** (`tank_display: tank_only`), le montant du ple
 | Réservoirs | `tank_sizes` | — | Contenance par carburant, en litres : `{ gazole: 55, e10: 45 }`. Active le coût du plein. |
 | Affichage des prix | `tank_display` | `both` | `both` (prix au litre et plein), `tank_only` (plein seulement) ou `per_liter` (au litre seulement). |
 | Écart en € par rapport à | `tank_delta_ref` | `best` | `best` (station la moins chère) ou `first` (première station de la liste, selon le tri). |
+| Enseignes affichées | `brands` | toutes (ou celles de la zone) | Liste de clés d'enseignes : `totalenergies`, `leclerc`, `intermarche`, `systeme_u`, `carrefour`, `auchan`, `casino`, `esso`, `bp`, `shell`, `avia`, `agip`… (une enseigne inconnue : son nom en minuscules, espaces remplacés par `_`). Classement, meilleur prix et moyenne de la carte sont recalculés sur ces enseignes. |
+| Sans enseigne | `include_unbranded` | `true` | Avec `brands`, garde aussi les stations dont l'enseigne est inconnue. |
 
 ```yaml
 # Vue complète, gazole par défaut, 8 stations
@@ -327,6 +371,11 @@ tank_sizes:
   e10: 45
 sort: distance
 tank_delta_ref: first
+
+# Seulement E.Leclerc et Intermarché, sans les stations d'enseigne inconnue
+type: custom:holm-fuel-card
+brands: [leclerc, intermarche]
+include_unbranded: false
 
 # Carte des stations seule
 type: custom:holm-fuel-card
@@ -453,6 +502,9 @@ actions:
 {# Économie sur un plein de 50 L en allant à la station la moins chère plutôt qu'à ma favorite #}
 {{ ((states('sensor.templeuve_distribution_e10') | float - states('sensor.carburant_maison_meilleur_prix_e10') | float) * 50) | round(2) }} €
 
+{# Meilleur prix du gazole chez E.Leclerc dans la zone (attribut by_brand) #}
+{{ state_attr('sensor.carburant_maison_meilleur_prix_gazole', 'by_brand')['E.Leclerc'].price }} €
+
 {# Rang de ma station #}
 {{ state_attr('sensor.templeuve_distribution_e10', 'rank') }} / {{ state_attr('sensor.templeuve_distribution_e10', 'stations_count') }}
 ```
@@ -467,7 +519,7 @@ La carte utilise la commande `carburant_holm/data`, disponible pour vos propres 
 { "type": "carburant_holm/data", "entry_id": "optionnel", "history_days": 60 }
 ```
 
-Réponse : `version` et `zones[]` avec pour chaque zone `entry_id`, `title`, `zone`, `center`, `radius`, `fuels`, `favorites`, `max_age_days`, `updated`, `stations[]` (id, nom, enseigne, logo, adresse, coordonnées, distance, carburants avec prix / date / rang / rupture, services, automate 24/24), `stats` (par carburant : meilleur, moyenne, max, classement, tendances), `history` (par carburant : `date`, `min`, `avg`), `favorites_history` et `stations_history` (par station puis par carburant : `date`, `price`).
+Réponse : `version` et `zones[]` avec pour chaque zone `entry_id`, `title`, `zone`, `center`, `radius`, `fuels`, `favorites`, `brands` et `include_unbranded` (filtre d'enseignes de la zone), `max_age_days`, `updated`, `stations[]` (id, nom, enseigne, `brand_key` et `brand_label` (réseau regroupé), logo, adresse, coordonnées, distance, carburants avec prix / date / rang / rupture, services, automate 24/24), `stats` (par carburant : meilleur, moyenne, max, classement, tendances), `history` (par carburant : `date`, `min`, `avg`), `favorites_history` et `stations_history` (par station puis par carburant : `date`, `price`).
 
 ---
 
@@ -498,6 +550,7 @@ Réponse : `version` et `zones[]` avec pour chaque zone `entry_id`, `title`, `zo
 | Trop / pas assez de stations | Ajustez le rayon (options). Au-delà de 400 stations, seules les 400 premières sont chargées. |
 | Ajouter une station située hors de la zone | Options → favorites → tapez sa commune ou son code postal dans la recherche, validez, cochez-la (1.4.0). |
 | Deux stations portent le même nom | Leur adresse est affichée depuis la 1.4.0 ; avant, l'une pouvait sembler « en rupture » alors qu'il s'agissait d'une autre station. |
+| Une station n'est pas dans la bonne enseigne (ou n'en a pas) | L'enseigne vient d'OpenStreetMap (étiquette `brand`, à défaut `operator`). Corrigez-la sur [openstreetmap.org](https://www.openstreetmap.org) : elle sera reprise à la relecture hebdomadaire. En attendant, l'option *Inclure les stations sans enseigne identifiée* garde les stations sans enseigne dans le classement. |
 | La zone mobile ne bouge pas | Vérifiez que la personne / l'appareil a bien une position GPS (attributs `latitude` / `longitude`) : l'application compagnon doit avoir la localisation activée. À la maison sans GPS, c'est le domicile qui sert de centre. |
 | Afficher Maison et Travail dans la même carte | Éditeur de la carte → *Zones* : cochez les deux (1.4.0). |
 | La carte des stations reste sur « Chargement de la carte… » ou affiche « Carte indisponible » | Le plan et Leaflet viennent d'internet (openstreetmap.org, cdn.jsdelivr.net) : vérifiez l'accès à internet de l'appareil qui affiche le tableau de bord, ou un bloqueur de contenu. |

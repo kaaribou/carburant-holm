@@ -16,8 +16,11 @@ from homeassistant.util import dt as dt_util
 
 from .api import FuelApi, FuelApiError, haversine, parse_station
 from .osm import async_get_osm
+from .brands import UNBRANDED
 from .const import (
+    CONF_BRANDS,
     CONF_FAVORITES,
+    CONF_INCLUDE_UNBRANDED,
     CONF_FUELS,
     CONF_LATITUDE,
     CONF_LONGITUDE,
@@ -69,7 +72,18 @@ def _parse_dt(value: str | None) -> datetime | None:
     return d
 
 
-def compute_stats(stations: dict[str, dict], fuels: list[str], max_age_days: int, now: datetime) -> dict[str, dict]:
+def brand_allowed(st: dict, brands: list[str] | None, include_unbranded: bool = True) -> bool:
+    """La station fait-elle partie des enseignes retenues ? (aucune enseigne choisie = toutes)"""
+    if not brands:
+        return True
+    key = st.get("brand_key") or UNBRANDED
+    if key == UNBRANDED:
+        return include_unbranded
+    return key in brands
+
+
+def compute_stats(stations: dict[str, dict], fuels: list[str], max_age_days: int, now: datetime,
+                  brands: list[str] | None = None, include_unbranded: bool = True) -> dict[str, dict]:
     """Meilleur prix, moyenne et classement par carburant (fonction pure, testable)."""
     stats: dict[str, dict] = {}
     limit = now - timedelta(days=max_age_days)
@@ -83,6 +97,8 @@ def compute_stats(stations: dict[str, dict], fuels: list[str], max_age_days: int
             if upd is not None and upd < limit:
                 continue
             if not st.get("in_zone", True):
+                continue
+            if not brand_allowed(st, brands, include_unbranded):
                 continue
             rows.append((f["price"], st.get("distance") if st.get("distance") is not None else 999, st["id"]))
         rows.sort()
@@ -124,6 +140,8 @@ class FuelCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.favorites: list[str] = [str(s) for s in opts.get(CONF_FAVORITES, [])]
         self.max_age = int(opts.get(CONF_MAX_AGE, DEFAULT_MAX_AGE))
         self.tracker: str | None = opts.get(CONF_TRACKER) or None
+        self.brands: list[str] = [str(b) for b in opts.get(CONF_BRANDS, []) if b]
+        self.include_unbranded: bool = bool(opts.get(CONF_INCLUDE_UNBRANDED, True))
         self._last_move_refresh = 0.0
         self.history: dict[str, Any] = {"zone": {}, "stations": {}}
         self._store: Store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.history")
@@ -182,7 +200,7 @@ class FuelCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             stations[st["id"]] = st
 
         now = dt_util.now()
-        stats = compute_stats(stations, self.fuels, self.max_age, now)
+        stats = compute_stats(stations, self.fuels, self.max_age, now, self.brands, self.include_unbranded)
         self._record_history(stations, stats, now)
         for fuel, s in stats.items():
             s["trend_7d"] = self._trend(fuel, 7)
@@ -238,6 +256,24 @@ class FuelCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def station_history(self, sid: str, fuel: str, days: int = 60) -> list[dict]:
         series = self.history.get("stations", {}).get(sid, {}).get(fuel) or {}
         return [{"date": d, "price": series[d]} for d in sorted(series)[-days:]]
+
+    def best_by_brand(self, fuel: str) -> dict[str, dict]:
+        """Meilleur prix de chaque enseigne de la zone (toutes enseignes, filtre ignoré)."""
+        data = self.data or {}
+        limit = dt_util.now() - timedelta(days=self.max_age)
+        out: dict[str, dict] = {}
+        for st in (data.get("stations") or {}).values():
+            f = st["fuels"].get(fuel) or {}
+            if f.get("price") is None or not st.get("in_zone", True):
+                continue
+            upd = _parse_dt(f.get("updated"))
+            if upd is not None and upd < limit:
+                continue
+            label = st.get("brand_label") or "Sans enseigne"
+            cur = out.get(label)
+            if cur is None or (f["price"], st.get("distance") or 999) < (cur["price"], cur.get("distance_km") or 999):
+                out[label] = {"price": f["price"], "station": st["name"], "station_id": st["id"], "distance_km": st.get("distance")}
+        return dict(sorted(out.items(), key=lambda kv: kv[1]["price"]))
 
     def top(self, fuel: str, n: int = TOP_COUNT) -> list[dict]:
         s = (self.data or {}).get("stats", {}).get(fuel) or {}

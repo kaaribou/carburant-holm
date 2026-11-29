@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Estaciones favoritas",
+        "title": "Estaciones favoritas y marcas",
         "description": "{count} estaciones encontradas en un radio de {radius} km. Fija tus estaciones habituales: tendrán sus propios sensores (precio, posición, diferencia con el mejor precio) y un historial.\n\n**¿Estación fuera de la zona?** Escribe un municipio o código postal en la búsqueda y valida.\n\n{info}",
         "data": {
           "favorites": "Estaciones favoritas",
           "search": "Buscar una estación fuera de la zona (municipio o código postal)",
-          "add": "Resultados de la búsqueda (marca para añadir a favoritas)"
+          "add": "Resultados de la búsqueda (marca para añadir a favoritas)",
+          "brands": "Marcas tenidas en cuenta para el mejor precio",
+          "include_unbranded": "Incluir estaciones sin marca identificada"
         },
         "data_description": {
-          "search": "Déjalo vacío para terminar; se añaden las estaciones marcadas en los resultados."
+          "search": "Déjalo vacío para terminar; se añaden las estaciones marcadas en los resultados.",
+          "brands": "Vacío = todas las marcas. Si no, el mejor precio, la media y la clasificación de la zona solo tienen en cuenta estas marcas (número entre paréntesis = estaciones de la zona).",
+          "include_unbranded": "Útil cuando OpenStreetMap no conoce la marca de una estación."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Estaciones favoritas",
+        "title": "Estaciones favoritas y marcas",
         "description": "{count} estaciones en un radio de {radius} km. Para añadir una estación fuera de la zona, escribe un municipio o código postal y valida.\n\n{info}",
         "data": {
           "favorites": "Estaciones favoritas",
           "search": "Buscar una estación fuera de la zona (municipio o código postal)",
-          "add": "Resultados de la búsqueda (marca para añadir a favoritas)"
+          "add": "Resultados de la búsqueda (marca para añadir a favoritas)",
+          "brands": "Marcas tenidas en cuenta para el mejor precio",
+          "include_unbranded": "Incluir estaciones sin marca identificada"
         },
         "data_description": {
-          "search": "Déjalo vacío para terminar; se añaden las estaciones marcadas en los resultados."
+          "search": "Déjalo vacío para terminar; se añaden las estaciones marcadas en los resultados.",
+          "brands": "Vacío = todas las marcas. Si no, el mejor precio, la media y la clasificación de la zona solo tienen en cuenta estas marcas (número entre paréntesis = estaciones de la zona).",
+          "include_unbranded": "Útil cuando OpenStreetMap no conoce la marca de una estación."
         }
       },
       "zone_mobile": {

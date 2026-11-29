@@ -30,6 +30,7 @@ Carburant HOLM (*carburant* means fuel) is a **Home Assistant** integration that
   - configurable: directions, details, or **read-only** (no link);
   - tapping the **price** always opens the station's **price history**.
 - 🗺️ **Station map**: every station of the zone on a map, with its price; the cheapest in green, your favourites marked with a star.
+- 🏷️ **Brand filter**: TotalEnergies, E.Leclerc, Intermarché… keep only the brands where you fill up (loyalty card, habit); the best price, the average and the ranking only take them into account, in the sensors and/or in the card.
 - 💶 **Full-tank cost**: enter your tank sizes and the card shows the cost of a full tank and the differences in euros (“+€3.85 on 55 L”) instead of cents per litre.
 - 🔤 **Stations with the same name told apart**: two “Super U Poitiers” show their address.
 - 🏷️ **Names, brands and logos found automatically**, nothing to enter (OpenStreetMap and Wikimedia).
@@ -47,7 +48,24 @@ Official data: instant feed v2 of the French Ministry of the Economy ([data.econ
 
 *Screenshots in French — the card follows the language of your Home Assistant profile.*
 
-### 🆕 What's new in 1.7.1
+### 🆕 What's new in 1.8.0
+
+- 🏷️ **Brand filter** ([#18](https://github.com/kaaribou/carburant-holm/issues/18)): pick the brands you care about (TotalEnergies, E.Leclerc, Intermarché, Système U, Avia…).
+  - **In the zone** (*Configure*, step *Favourite stations and brands*): the **Best price** and **Average price** sensors, the ranking and the card of that zone only take these brands into account. Ideal for a **mobile zone**: “the cheapest E.Leclerc or Intermarché station around me”.
+  - **In the card** (*Brands* section of the editor): a card can show only some brands, even if the zone follows them all. A 🔽 badge in the header reminds you of the filter.
+  - Variants of the same network are grouped: *Total Access* and *TotalEnergies*, *Super U* / *Hyper U* / *U Express*, *Carrefour Market* / *Carrefour Contact*…
+  - **Include stations with no identified brand** option (when OpenStreetMap does not know a station's brand).
+  - New **`by_brand`** attribute on the *Best price* sensors: the best price of **each** brand in the zone, for your templates and automations.
+
+| Filter in the card and in the zone | Filtered compact view |
+|---|---|
+| ![All brands, card filter, zone filter](docs/images/enseignes-cartes.png) | ![Compact view with filter](docs/images/enseignes-compacte.png) |
+
+| Zone setting | Card editor |
+|---|---|
+| ![Brands used in the zone options](docs/images/enseignes-options.png) | ![Brands section of the editor](docs/images/enseignes-editeur.png) |
+
+### What's new in 1.7.1
 
 - 🗺️ **Station map: no more “Access blocked”**. Home Assistant doesn't tell other sites which page a request comes from, and OpenStreetMap now refuses map tiles requested that way. The map now sends your Home Assistant address (without the page path), as OpenStreetMap's usage policy requires.
 - 🧩 New `map_tiles` and `map_attribution` options to use another map background (for example a provider with your own key).
@@ -104,6 +122,7 @@ Official data: instant feed v2 of the French Ministry of the Economy ([data.econ
 - [Entities created](#entities-created)
 - [The `holm-fuel-card`](#the-holm-fuel-card)
   - [Station map](#station-map)
+  - [Filtering by brand](#filtering-by-brand)
   - [Full-tank cost](#full-tank-cost)
   - [Card background and card_mod](#card-background-and-card_mod)
 - [Automation examples](#automation-examples)
@@ -164,7 +183,7 @@ Copy the `custom_components/carburant_holm` folder to `/config/custom_components
 | 1. Zone | Give a **name** (e.g. *Home*, *Work*). Leave **Town** empty to centre on your home, type a **town / postcode**, or choose a **person / phone** for a **mobile zone**. |
 | 2. Town | If several towns match, choose the right one (search via geo.api.gouv.fr). |
 | 3. Map | **Move the point** and **adjust the circle**: all stations within this radius are compared (mobile zone: radius only). Choose the **fuels**, the **maximum age of a price** (default 7 days) and the **refresh interval** (10 min to 24 h, default 30 min). |
-| 4. Favourites | Tick your usual stations in the list (name, town, distance and current prices shown). **Station outside the zone**: type a town or postcode in the search box and submit; its stations are added to the list (“outside zone”). |
+| 4. Favourites and brands | Tick your usual stations in the list (name, town, distance and current prices shown). **Station outside the zone**: type a town or postcode in the search box and submit; its stations are added to the list (“outside zone”). **Brands**: leave empty to compare all stations, or pick the brands used for the best price (see [Filtering by brand](#filtering-by-brand)). |
 
 ### Mobile zone
 
@@ -182,6 +201,8 @@ You can create **as many zones as you like**: each zone is an independent entry 
 | Ignore prices older than | 7 days | A price not updated for longer doesn't enter the best price / average. |
 | Refresh | 30 min | How often the API is queried (stations usually publish several times a day). |
 | Favourite stations | — | Stations with dedicated sensors and history, even outside the zone. |
+| Brands used for the best price | all | If you pick some, the best price, the average, the ranking (and the rank of favourites) only take these brands into account. List: brands present in the zone (with their number of stations), then the main networks. |
+| Include stations with no identified brand | yes | With a brand filter, also keeps stations whose brand is unknown to OpenStreetMap. |
 
 ---
 
@@ -191,7 +212,7 @@ You can create **as many zones as you like**: each zone is an independent entry 
 
 1. Rename the zone and/or type a **new town** to re-centre it (empty = keep the current centre), or choose a **person / phone** to make it a **mobile zone** (clear the field to go back to a fixed zone);
 2. Adjust the **point / radius** (mobile zone: the radius), the **fuels**, the max age and the refresh;
-3. Update the **favourites**; for a **station outside the zone**, type a town or postcode in the search box, submit, tick the stations found and submit again.
+3. Update the **favourites**; for a **station outside the zone**, type a town or postcode in the search box, submit, tick the stations found and submit again. Pick the **brands** used for the best price (empty = all).
 
 The integration reloads automatically.
 
@@ -205,8 +226,10 @@ Each zone creates a **“Carburant *Name*”** device and, for each favourite, a
 
 | Entity | State | Main attributes |
 |---|---|---|
-| `sensor.carburant_<zone>_meilleur_prix_<fuel>` | Lowest price in the zone (€/L) | `station`, `brand`, `address`, `city`, `distance_km`, `latitude`, `longitude`, `updated`, `average`, `max`, `stations_count`, `trend_1d`, `trend_7d`, `top` (5 cheapest), image = brand logo |
+| `sensor.carburant_<zone>_meilleur_prix_<fuel>` | Lowest price in the zone (€/L) | `station`, `brand`, `address`, `city`, `distance_km`, `latitude`, `longitude`, `updated`, `average`, `max`, `stations_count`, `trend_1d`, `trend_7d`, `top` (5 cheapest), `brands_filter` (brands used, or empty), `by_brand` (best price of each brand in the zone: `price`, `station`, `station_id`, `distance_km`), image = brand logo |
 | `sensor.carburant_<zone>_prix_moyen_<fuel>` | Average price in the zone (€/L) | `stations_count`, `max` |
+
+With a brand filter on the zone, these two sensors (and `top`, `stations_count`, `rank`, `delta_vs_best`…) only count stations of the selected brands. `by_brand` always lists every brand.
 
 ### Per favourite station and per fuel
 
@@ -265,6 +288,25 @@ With the 🗺 button (full and compact views) or the **Map** layout (`layout: ma
 
 The map shows every station of the ranking plus your favourites (or only your favourites with *favourites only*). In dark mode, the map is darkened to match the card. The map and the [Leaflet](https://leafletjs.com) library are loaded from the internet the first time the map is shown.
 
+### Filtering by brand
+
+Two levels, usable together:
+
+- **Zone** (*Configure* → *Favourite stations and brands*): applies to the **sensors** and to every card of the zone. For a mobile zone, this is what gives you “the cheapest station of my brands, wherever I am”.
+- **Card** (editor → **Brands** section): applies to that card only. The card filter replaces the zone one (it can show a brand the zone leaves out). The list offers the brands present in your zones, most common first, with their number of stations.
+
+| Element | What it is for |
+|---|---|
+| **🔽 “E.Leclerc, Intermarché” badge** under the title (full view) | Reminds you a filter is active; above two brands it reads “3 brands”. Hover it for the full list. |
+| **🔽 2 badge** next to the title (compact view) | Same thing, short version: the number of selected brands. |
+| **“Cheapest of your brands”** | Replaces “Cheapest in the zone” above the cheapest station when a filter is active. |
+| **“5 stations”** in the header | Number of stations compared, after filtering. |
+| **Ranking and differences** | Computed on the selected brands only (rank, bar, difference to the first, average). |
+| **Favourite outside the filter** | Still shown under *Your stations*, with a “–” rank since it is not in the ranking. |
+| **Chart and 7-day trend** | Stay those of the whole zone (history is not kept per brand). |
+
+Variants of the same network are grouped under one name: TotalEnergies (Total, Total Access, Elf, Elan), E.Leclerc, Intermarché, Système U (Super U, Hyper U, U Express…), Carrefour (Market, Contact…), Auchan, Casino, Esso, BP, Shell, Avia, Eni / Agip, Dyneff, Cora, Match, Lidl, Netto, AD, Vito, Alvéa. Other brands appear as OpenStreetMap names them.
+
 ### Full-tank cost
 
 In the editor, **Full tank and tanks** section, enter the size of your tanks (in litres) for the fuels you want. A fuel without a tank keeps the per-litre display.
@@ -306,6 +348,8 @@ With **Full-tank cost only** (`tank_display: tank_only`), the full-tank amount b
 | Tanks | `tank_sizes` | — | Size per fuel, in litres: `{ gazole: 55, e10: 45 }`. Turns on the full-tank cost. |
 | Price display | `tank_display` | `both` | `both` (per litre and full tank), `tank_only` (full tank only) or `per_liter` (per litre only). |
 | € difference compared with | `tank_delta_ref` | `best` | `best` (cheapest station) or `first` (first station in the list, according to the sort). |
+| Brands shown | `brands` | all (or the zone's) | List of brand keys: `totalenergies`, `leclerc`, `intermarche`, `systeme_u`, `carrefour`, `auchan`, `casino`, `esso`, `bp`, `shell`, `avia`, `agip`… (unknown brand: its name in lower case, spaces replaced by `_`). The card's ranking, best price and average are recomputed on these brands. |
+| No brand | `include_unbranded` | `true` | With `brands`, also keeps stations whose brand is unknown. |
 
 ```yaml
 # Full view, diesel by default, 8 stations
@@ -332,6 +376,11 @@ tank_sizes:
   e10: 45
 sort: distance
 tank_delta_ref: first
+
+# Only E.Leclerc and Intermarché, without stations of unknown brand
+type: custom:holm-fuel-card
+brands: [leclerc, intermarche]
+include_unbranded: false
 
 # Station map only
 type: custom:holm-fuel-card
@@ -458,6 +507,9 @@ actions:
 {# Savings on a 50 L fill-up at the cheapest station rather than my favourite #}
 {{ ((states('sensor.templeuve_distribution_e10') | float - states('sensor.carburant_maison_meilleur_prix_e10') | float) * 50) | round(2) }} €
 
+{# Best diesel price at E.Leclerc in the zone (by_brand attribute) #}
+{{ state_attr('sensor.carburant_maison_meilleur_prix_gazole', 'by_brand')['E.Leclerc'].price }} €
+
 {# Rank of my station #}
 {{ state_attr('sensor.templeuve_distribution_e10', 'rank') }} / {{ state_attr('sensor.templeuve_distribution_e10', 'stations_count') }}
 ```
@@ -472,7 +524,7 @@ The card uses the `carburant_holm/data` command, available for your own cards / 
 { "type": "carburant_holm/data", "entry_id": "optional", "history_days": 60 }
 ```
 
-Response: `version` and `zones[]` with, for each zone, `entry_id`, `title`, `zone`, `center`, `radius`, `fuels`, `favorites`, `max_age_days`, `updated`, `stations[]` (id, name, brand, logo, address, coordinates, distance, fuels with price / date / rank / shortage, services, 24/7 pay at pump), `stats` (per fuel: best, average, max, ranking, trends), `history` (per fuel: `date`, `min`, `avg`), `favorites_history` and `stations_history` (per station then per fuel: `date`, `price`).
+Response: `version` and `zones[]` with, for each zone, `entry_id`, `title`, `zone`, `center`, `radius`, `fuels`, `favorites`, `brands` and `include_unbranded` (zone brand filter), `max_age_days`, `updated`, `stations[]` (id, name, brand, `brand_key` and `brand_label` (grouped network), logo, address, coordinates, distance, fuels with price / date / rank / shortage, services, 24/7 pay at pump), `stats` (per fuel: best, average, max, ranking, trends), `history` (per fuel: `date`, `min`, `avg`), `favorites_history` and `stations_history` (per station then per fuel: `date`, `price`).
 
 ---
 
@@ -503,6 +555,7 @@ Response: `version` and `zones[]` with, for each zone, `entry_id`, `title`, `zon
 | Too many / not enough stations | Adjust the radius (options). Beyond 400 stations, only the first 400 are loaded. |
 | Adding a station outside the zone | Options → favourites → type its town or postcode in the search box, submit, tick it (1.4.0). |
 | Two stations have the same name | Their address is shown since 1.4.0. |
+| A station has the wrong brand (or none) | The brand comes from OpenStreetMap (`brand` tag, otherwise `operator`). Fix it on [openstreetmap.org](https://www.openstreetmap.org): it is picked up at the weekly refresh. Meanwhile, the *Include stations with no identified brand* option keeps unbranded stations in the ranking. |
 | The mobile zone doesn't move | Check that the person / device has a GPS position (`latitude` / `longitude` attributes): the companion app needs location enabled. At home without GPS, the home is used as the centre. |
 | Show Home and Work in the same card | Card editor → *Zones*: tick both (1.4.0). |
 | The station map stays on “Loading the map…” or shows “Map unavailable” | The map and Leaflet come from the internet (openstreetmap.org, cdn.jsdelivr.net): check internet access on the device showing the dashboard, or a content blocker. |

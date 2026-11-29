@@ -8,6 +8,7 @@ from typing import Any
 
 from aiohttp import ClientError, ClientSession
 
+from .brands import brand_key, brand_label
 from .const import API_URL, FUELS, GEO_API_URL, MAX_ZONE_STATIONS
 
 _LOGGER = logging.getLogger(__name__)
@@ -79,6 +80,8 @@ def parse_station(rec: dict[str, Any], infos: dict[str, dict], center: tuple[flo
         "id": sid,
         "name": name,
         "brand": brand,
+        "brand_key": brand_key(brand),
+        "brand_label": brand_label(brand),
         "logo": info.get("logo"),
         "address": _title(rec.get("adresse")),
         "postal_code": rec.get("cp"),

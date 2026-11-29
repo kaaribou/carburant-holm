@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Lieblingstankstellen",
+        "title": "Lieblingstankstellen und Marken",
         "description": "{count} Tankstellen im Umkreis von {radius} km gefunden. Heften Sie Ihre üblichen Tankstellen an: Sie erhalten eigene Sensoren (Preis, Rang, Abstand zum besten Preis) und einen Verlauf.\n\n**Tankstelle außerhalb der Zone?** Geben Sie einen Ort oder eine Postleitzahl in die Suche ein und bestätigen Sie.\n\n{info}",
         "data": {
           "favorites": "Lieblingstankstellen",
           "search": "Tankstelle außerhalb der Zone suchen (Ort oder Postleitzahl)",
-          "add": "Suchergebnisse (ankreuzen, um zu Favoriten hinzuzufügen)"
+          "add": "Suchergebnisse (ankreuzen, um zu Favoriten hinzuzufügen)",
+          "brands": "Marken für den besten Preis",
+          "include_unbranded": "Tankstellen ohne erkannte Marke einbeziehen"
         },
         "data_description": {
-          "search": "Leer lassen zum Abschließen; die in den Ergebnissen angekreuzten Tankstellen werden hinzugefügt."
+          "search": "Leer lassen zum Abschließen; die in den Ergebnissen angekreuzten Tankstellen werden hinzugefügt.",
+          "brands": "Leer = alle Marken. Sonst berücksichtigen bester Preis, Durchschnitt und Rangliste der Zone nur diese Marken (Zahl in Klammern = Tankstellen im Gebiet).",
+          "include_unbranded": "Nützlich, wenn OpenStreetMap die Marke einer Tankstelle nicht kennt."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Lieblingstankstellen",
+        "title": "Lieblingstankstellen und Marken",
         "description": "{count} Tankstellen im Umkreis von {radius} km. Um eine Tankstelle außerhalb der Zone hinzuzufügen, geben Sie einen Ort oder eine Postleitzahl ein und bestätigen Sie.\n\n{info}",
         "data": {
           "favorites": "Lieblingstankstellen",
           "search": "Tankstelle außerhalb der Zone suchen (Ort oder Postleitzahl)",
-          "add": "Suchergebnisse (ankreuzen, um zu Favoriten hinzuzufügen)"
+          "add": "Suchergebnisse (ankreuzen, um zu Favoriten hinzuzufügen)",
+          "brands": "Marken für den besten Preis",
+          "include_unbranded": "Tankstellen ohne erkannte Marke einbeziehen"
         },
         "data_description": {
-          "search": "Leer lassen zum Abschließen; die in den Ergebnissen angekreuzten Tankstellen werden hinzugefügt."
+          "search": "Leer lassen zum Abschließen; die in den Ergebnissen angekreuzten Tankstellen werden hinzugefügt.",
+          "brands": "Leer = alle Marken. Sonst berücksichtigen bester Preis, Durchschnitt und Rangliste der Zone nur diese Marken (Zahl in Klammern = Tankstellen im Gebiet).",
+          "include_unbranded": "Nützlich, wenn OpenStreetMap die Marke einer Tankstelle nicht kennt."
         }
       },
       "zone_mobile": {

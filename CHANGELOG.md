@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0
+- **Filtre par enseigne** ([#18](https://github.com/kaaribou/carburant-holm/issues/18)) :
+  - **Zone** : nouveaux réglages *Enseignes retenues pour le meilleur prix* et *Inclure les stations sans enseigne identifiée* (étape « Stations favorites et enseignes » de l'assistant et des options). Meilleur prix, prix moyen, classement, `top`, rang et écarts des favorites ne tiennent compte que de ces enseignes. Liste proposée : enseignes présentes dans la zone avec leur nombre de stations, puis les grands réseaux (utile pour une zone mobile).
+  - **Carte** : options `brands` et `include_unbranded`, section « Enseignes » dans l'éditeur (enseignes des zones, les plus représentées d'abord). Classement, meilleur prix et moyenne recalculés dans la carte ; le filtre de la carte remplace celui de la zone.
+  - Pastille « filtre enseignes » dans l'en-tête (vue complète : noms ou nombre d'enseignes ; vue compacte : nombre), libellé « Moins cher de tes enseignes ».
+  - Regroupement des variantes d'un même réseau (Total Access / TotalEnergies, Super U / Hyper U / U Express, Carrefour Market / Contact…). Chaque station porte `brand_key` et `brand_label` (API WebSocket).
+  - Capteurs *Meilleur prix* : nouveaux attributs `brands_filter` et `by_brand` (meilleur prix de chaque enseigne de la zone), non enregistrés dans l'historique.
+- Avec un filtre d'enseignes sur la zone, l'historique « meilleur prix / moyenne » de la zone enregistre désormais les valeurs filtrées.
+- Traductions des nouveaux textes dans les 8 langues.
+
 ## 1.7.1
 - Carte des stations : les fonds OpenStreetMap affichaient « Access blocked » (« App is not following the usage policy »). Home Assistant impose `referrer: same-origin` à ses pages, donc les tuiles partaient sans en-tête Referer, qu'OpenStreetMap exige désormais. Les tuiles sont maintenant demandées avec la politique `strict-origin-when-cross-origin` : seule l'origine de Home Assistant est envoyée.
 - Nouvelles options `map_tiles` (adresse de tuiles d'un autre fournisseur) et `map_attribution`.

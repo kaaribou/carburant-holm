@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Ulubione stacje",
+        "title": "Ulubione stacje i marki",
         "description": "Znaleziono {count} stacji w promieniu {radius} km. Przypnij swoje stałe stacje: dostaną własne czujniki (cena, pozycja, różnica do najlepszej ceny) i historię.\n\n**Stacja poza strefą?** Wpisz miejscowość lub kod pocztowy w wyszukiwarce i zatwierdź.\n\n{info}",
         "data": {
           "favorites": "Ulubione stacje",
           "search": "Szukaj stacji poza strefą (miejscowość lub kod pocztowy)",
-          "add": "Wyniki wyszukiwania (zaznacz, aby dodać do ulubionych)"
+          "add": "Wyniki wyszukiwania (zaznacz, aby dodać do ulubionych)",
+          "brands": "Marki brane pod uwagę przy najlepszej cenie",
+          "include_unbranded": "Uwzględnij stacje bez rozpoznanej marki"
         },
         "data_description": {
-          "search": "Zostaw puste, aby zakończyć; zaznaczone stacje z wyników zostaną dodane."
+          "search": "Zostaw puste, aby zakończyć; zaznaczone stacje z wyników zostaną dodane.",
+          "brands": "Puste = wszystkie marki. W przeciwnym razie najlepsza cena, średnia i ranking strefy uwzględniają tylko te marki (liczba w nawiasie = stacje w okolicy).",
+          "include_unbranded": "Przydatne, gdy OpenStreetMap nie zna marki stacji."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Ulubione stacje",
+        "title": "Ulubione stacje i marki",
         "description": "{count} stacji w promieniu {radius} km. Aby dodać stację spoza strefy, wpisz miejscowość lub kod pocztowy i zatwierdź.\n\n{info}",
         "data": {
           "favorites": "Ulubione stacje",
           "search": "Szukaj stacji poza strefą (miejscowość lub kod pocztowy)",
-          "add": "Wyniki wyszukiwania (zaznacz, aby dodać do ulubionych)"
+          "add": "Wyniki wyszukiwania (zaznacz, aby dodać do ulubionych)",
+          "brands": "Marki brane pod uwagę przy najlepszej cenie",
+          "include_unbranded": "Uwzględnij stacje bez rozpoznanej marki"
         },
         "data_description": {
-          "search": "Zostaw puste, aby zakończyć; zaznaczone stacje z wyników zostaną dodane."
+          "search": "Zostaw puste, aby zakończyć; zaznaczone stacje z wyników zostaną dodane.",
+          "brands": "Puste = wszystkie marki. W przeciwnym razie najlepsza cena, średnia i ranking strefy uwzględniają tylko te marki (liczba w nawiasie = stacje w okolicy).",
+          "include_unbranded": "Przydatne, gdy OpenStreetMap nie zna marki stacji."
         }
       },
       "zone_mobile": {

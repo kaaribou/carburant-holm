@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     LocationSelector,
@@ -25,12 +26,15 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import FuelApi, FuelApiError, parse_station
+from .brands import UNBRANDED, brand_label, known_options
 from .coordinator import tracker_position
 from .osm import async_get_osm
 from .const import (
+    CONF_BRANDS,
     CONF_CITY,
     CONF_FAVORITES,
     CONF_FUELS,
+    CONF_INCLUDE_UNBRANDED,
     CONF_LATITUDE,
     CONF_LOCATION,
     CONF_LONGITUDE,
@@ -49,6 +53,26 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def brand_options(stations: list[dict], selected: list[str]) -> list[SelectOptionDict]:
+    """Enseignes proposées : présentes dans le secteur (avec leur nombre), réseaux connus, déjà choisies."""
+    count: dict[str, int] = {}
+    labels: dict[str, str] = {}
+    for st in stations:
+        key = st.get("brand_key") or UNBRANDED
+        if key == UNBRANDED or not st.get("in_zone", True):
+            continue
+        count[key] = count.get(key, 0) + 1
+        labels.setdefault(key, st.get("brand_label") or brand_label(st.get("brand")) or key)
+    opts = [SelectOptionDict(value=k, label=f"{labels[k]} ({n})") for k, n in sorted(count.items(), key=lambda kv: (-kv[1], labels[kv[0]].lower()))]
+    seen = set(count)
+    for key, label in known_options():
+        if key not in seen:
+            opts.append(SelectOptionDict(value=key, label=label))
+            seen.add(key)
+    opts += [SelectOptionDict(value=k, label=k.replace("_", " ").title()) for k in selected if k not in seen]
+    return opts
 
 
 class _Common:
@@ -145,6 +169,8 @@ class _Common:
             favs = [str(x) for x in user_input.get(CONF_FAVORITES, [])]
             favs += [str(x) for x in user_input.get("add", []) if str(x) not in favs]  # résultats de recherche cochés
             d[CONF_FAVORITES] = favs
+            d[CONF_BRANDS] = [str(b) for b in user_input.get(CONF_BRANDS, []) if b]
+            d[CONF_INCLUDE_UNBRANDED] = bool(user_input.get(CONF_INCLUDE_UNBRANDED, True))
             self._results = []
             query = (user_input.get(CONF_SEARCH) or "").strip()
             if not query:
@@ -217,6 +243,10 @@ class _Common:
             fields[vol.Optional("add", default=[s["id"] for s in results] if len(results) == 1 else [])] = SelectSelector(
                 SelectSelectorConfig(options=[SelectOptionDict(value=s["id"], label=label(s)) for s in results], multiple=True, mode=SelectSelectorMode.LIST))
         fields[vol.Optional(CONF_SEARCH)] = TextSelector()
+        # enseignes retenues pour le meilleur prix (#18) : celles du secteur d'abord, puis les réseaux connus
+        fields[vol.Optional(CONF_BRANDS, default=list(d.get(CONF_BRANDS, [])))] = SelectSelector(
+            SelectSelectorConfig(options=brand_options(stations, d.get(CONF_BRANDS, [])), multiple=True, mode=SelectSelectorMode.DROPDOWN))
+        fields[vol.Optional(CONF_INCLUDE_UNBRANDED, default=bool(d.get(CONF_INCLUDE_UNBRANDED, True)))] = BooleanSelector()
         n_zone = sum(1 for s in stations if s.get("in_zone", True))
         last = getattr(self, "_last_search", "")
         info = (f"{len(results)} station(s) trouvée(s) pour « {last} » : coche celles à ajouter puis valide." if results

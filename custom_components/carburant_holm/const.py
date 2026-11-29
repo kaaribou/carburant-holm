@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "carburant_holm"
-VERSION: Final = "1.7.1"
+VERSION: Final = "1.8.0"
 
 API_URL: Final = (
     "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/"
@@ -37,6 +37,8 @@ CONF_MAX_AGE: Final = "max_age_days"
 CONF_CITY: Final = "city"
 CONF_TRACKER: Final = "tracker"  # zone mobile : suit une personne / un appareil
 CONF_SEARCH: Final = "search"
+CONF_BRANDS: Final = "brands"  # enseignes retenues pour le meilleur prix (vide = toutes) (#18)
+CONF_INCLUDE_UNBRANDED: Final = "include_unbranded"
 
 DEFAULT_RADIUS: Final = 10
 DEFAULT_SCAN_INTERVAL: Final = 30  # minutes

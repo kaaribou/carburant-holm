@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Stations favorites",
+        "title": "Stations favorites et enseignes",
         "description": "{count} stations trouvées dans un rayon de {radius} km. Épingle tes stations habituelles : elles auront leurs propres capteurs (prix, rang, écart au meilleur prix) et un historique.\n\n**Station hors zone ?** Tape une commune ou un code postal dans la recherche puis valide.\n\n{info}",
         "data": {
           "favorites": "Stations favorites",
           "search": "Rechercher une station hors zone (commune ou code postal)",
-          "add": "Résultats de la recherche (coche pour ajouter aux favorites)"
+          "add": "Résultats de la recherche (coche pour ajouter aux favorites)",
+          "brands": "Enseignes retenues pour le meilleur prix",
+          "include_unbranded": "Inclure les stations sans enseigne identifiée"
         },
         "data_description": {
-          "search": "Laisse vide pour terminer ; les stations cochées dans les résultats sont ajoutées."
+          "search": "Laisse vide pour terminer ; les stations cochées dans les résultats sont ajoutées.",
+          "brands": "Vide = toutes les enseignes. Sinon, le meilleur prix, la moyenne et le classement de la zone ne tiennent compte que de ces enseignes (le nombre entre parenthèses = stations du secteur).",
+          "include_unbranded": "Utile quand l'enseigne d'une station n'est pas connue d'OpenStreetMap."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Stations favorites",
+        "title": "Stations favorites et enseignes",
         "description": "{count} stations dans un rayon de {radius} km. Pour ajouter une station hors zone, tape une commune ou un code postal puis valide.\n\n{info}",
         "data": {
           "favorites": "Stations favorites",
           "search": "Rechercher une station hors zone (commune ou code postal)",
-          "add": "Résultats de la recherche (coche pour ajouter aux favorites)"
+          "add": "Résultats de la recherche (coche pour ajouter aux favorites)",
+          "brands": "Enseignes retenues pour le meilleur prix",
+          "include_unbranded": "Inclure les stations sans enseigne identifiée"
         },
         "data_description": {
-          "search": "Laisse vide pour terminer ; les stations cochées dans les résultats sont ajoutées."
+          "search": "Laisse vide pour terminer ; les stations cochées dans les résultats sont ajoutées.",
+          "brands": "Vide = toutes les enseignes. Sinon, le meilleur prix, la moyenne et le classement de la zone ne tiennent compte que de ces enseignes (le nombre entre parenthèses = stations du secteur).",
+          "include_unbranded": "Utile quand l'enseigne d'une station n'est pas connue d'OpenStreetMap."
         }
       },
       "zone_mobile": {

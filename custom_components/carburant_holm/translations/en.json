@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Favourite stations",
+        "title": "Favourite stations and brands",
         "description": "{count} stations found within {radius} km. Pin your usual stations: they will get their own sensors (price, rank, gap to the best price) and a history.\n\n**Station outside the zone?** Type a town or postcode in the search box, then submit.\n\n{info}",
         "data": {
           "favorites": "Favourite stations",
           "search": "Search a station outside the zone (town or postcode)",
-          "add": "Search results (tick to add to favourites)"
+          "add": "Search results (tick to add to favourites)",
+          "brands": "Brands used for the best price",
+          "include_unbranded": "Include stations with no identified brand"
         },
         "data_description": {
-          "search": "Leave empty to finish; stations ticked in the results are added."
+          "search": "Leave empty to finish; stations ticked in the results are added.",
+          "brands": "Empty = all brands. Otherwise the zone's best price, average and ranking only take these brands into account (number in brackets = stations in the area).",
+          "include_unbranded": "Useful when OpenStreetMap does not know a station's brand."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Favourite stations",
+        "title": "Favourite stations and brands",
         "description": "{count} stations within {radius} km. To add a station outside the zone, type a town or postcode, then submit.\n\n{info}",
         "data": {
           "favorites": "Favourite stations",
           "search": "Search a station outside the zone (town or postcode)",
-          "add": "Search results (tick to add to favourites)"
+          "add": "Search results (tick to add to favourites)",
+          "brands": "Brands used for the best price",
+          "include_unbranded": "Include stations with no identified brand"
         },
         "data_description": {
-          "search": "Leave empty to finish; stations ticked in the results are added."
+          "search": "Leave empty to finish; stations ticked in the results are added.",
+          "brands": "Empty = all brands. Otherwise the zone's best price, average and ranking only take these brands into account (number in brackets = stations in the area).",
+          "include_unbranded": "Useful when OpenStreetMap does not know a station's brand."
         }
       },
       "zone_mobile": {

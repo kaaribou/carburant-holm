@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Favoriete tankstations",
+        "title": "Favoriete tankstations en merken",
         "description": "{count} tankstations gevonden binnen {radius} km. Zet je vaste tankstations vast: ze krijgen eigen sensoren (prijs, rang, verschil met de beste prijs) en een geschiedenis.\n\n**Tankstation buiten de zone?** Typ een plaats of postcode in de zoekbalk en bevestig.\n\n{info}",
         "data": {
           "favorites": "Favoriete tankstations",
           "search": "Een tankstation buiten de zone zoeken (plaats of postcode)",
-          "add": "Zoekresultaten (vink aan om aan favorieten toe te voegen)"
+          "add": "Zoekresultaten (vink aan om aan favorieten toe te voegen)",
+          "brands": "Merken voor de beste prijs",
+          "include_unbranded": "Tankstations zonder herkend merk meenemen"
         },
         "data_description": {
-          "search": "Laat leeg om af te ronden; de aangevinkte tankstations in de resultaten worden toegevoegd."
+          "search": "Laat leeg om af te ronden; de aangevinkte tankstations in de resultaten worden toegevoegd.",
+          "brands": "Leeg = alle merken. Anders houden beste prijs, gemiddelde en ranglijst van de zone alleen rekening met deze merken (getal tussen haakjes = tankstations in het gebied).",
+          "include_unbranded": "Handig als OpenStreetMap het merk van een tankstation niet kent."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Favoriete tankstations",
+        "title": "Favoriete tankstations en merken",
         "description": "{count} tankstations binnen {radius} km. Typ een plaats of postcode en bevestig om een tankstation buiten de zone toe te voegen.\n\n{info}",
         "data": {
           "favorites": "Favoriete tankstations",
           "search": "Een tankstation buiten de zone zoeken (plaats of postcode)",
-          "add": "Zoekresultaten (vink aan om aan favorieten toe te voegen)"
+          "add": "Zoekresultaten (vink aan om aan favorieten toe te voegen)",
+          "brands": "Merken voor de beste prijs",
+          "include_unbranded": "Tankstations zonder herkend merk meenemen"
         },
         "data_description": {
-          "search": "Laat leeg om af te ronden; de aangevinkte tankstations in de resultaten worden toegevoegd."
+          "search": "Laat leeg om af te ronden; de aangevinkte tankstations in de resultaten worden toegevoegd.",
+          "brands": "Leeg = alle merken. Anders houden beste prijs, gemiddelde en ranglijst van de zone alleen rekening met deze merken (getal tussen haakjes = tankstations in het gebied).",
+          "include_unbranded": "Handig als OpenStreetMap het merk van een tankstation niet kent."
         }
       },
       "zone_mobile": {

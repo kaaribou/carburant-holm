@@ -155,6 +155,8 @@ def ws_data(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg
             "radius": coord.radius,
             "fuels": [{"key": f, "label": FUELS[f]} for f in coord.fuels],
             "favorites": coord.favorites,
+            "brands": coord.brands,
+            "include_unbranded": coord.include_unbranded,
             "max_age_days": coord.max_age,
             "updated": data.get("updated"),
             "stations": list((data.get("stations") or {}).values()),

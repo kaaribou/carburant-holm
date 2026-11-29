@@ -31,15 +31,19 @@
         }
       },
       "favorites": {
-        "title": "Distributori preferiti",
+        "title": "Distributori preferiti e marchi",
         "description": "{count} distributori trovati in un raggio di {radius} km. Fissa i tuoi distributori abituali: avranno sensori propri (prezzo, posizione, scarto dal prezzo migliore) e uno storico.\n\n**Distributore fuori zona?** Scrivi un comune o un CAP nella ricerca e conferma.\n\n{info}",
         "data": {
           "favorites": "Distributori preferiti",
           "search": "Cerca un distributore fuori zona (comune o CAP)",
-          "add": "Risultati della ricerca (spunta per aggiungere ai preferiti)"
+          "add": "Risultati della ricerca (spunta per aggiungere ai preferiti)",
+          "brands": "Marchi considerati per il miglior prezzo",
+          "include_unbranded": "Includi i distributori senza marchio identificato"
         },
         "data_description": {
-          "search": "Lascia vuoto per finire; i distributori spuntati nei risultati vengono aggiunti."
+          "search": "Lascia vuoto per finire; i distributori spuntati nei risultati vengono aggiunti.",
+          "brands": "Vuoto = tutti i marchi. Altrimenti miglior prezzo, media e classifica della zona considerano solo questi marchi (numero tra parentesi = distributori della zona).",
+          "include_unbranded": "Utile quando OpenStreetMap non conosce il marchio di un distributore."
         }
       },
       "zone_mobile": {
@@ -93,15 +97,19 @@
         }
       },
       "favorites": {
-        "title": "Distributori preferiti",
+        "title": "Distributori preferiti e marchi",
         "description": "{count} distributori in un raggio di {radius} km. Per aggiungere un distributore fuori zona, scrivi un comune o un CAP e conferma.\n\n{info}",
         "data": {
           "favorites": "Distributori preferiti",
           "search": "Cerca un distributore fuori zona (comune o CAP)",
-          "add": "Risultati della ricerca (spunta per aggiungere ai preferiti)"
+          "add": "Risultati della ricerca (spunta per aggiungere ai preferiti)",
+          "brands": "Marchi considerati per il miglior prezzo",
+          "include_unbranded": "Includi i distributori senza marchio identificato"
         },
         "data_description": {
-          "search": "Lascia vuoto per finire; i distributori spuntati nei risultati vengono aggiunti."
+          "search": "Lascia vuoto per finire; i distributori spuntati nei risultati vengono aggiunti.",
+          "brands": "Vuoto = tutti i marchi. Altrimenti miglior prezzo, media e classifica della zona considerano solo questi marchi (numero tra parentesi = distributori della zona).",
+          "include_unbranded": "Utile quando OpenStreetMap non conosce il marchio di un distributore."
         }
       },
       "zone_mobile": {

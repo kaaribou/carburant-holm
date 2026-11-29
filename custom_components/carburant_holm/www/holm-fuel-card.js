@@ -141,6 +141,13 @@
     "Écart en € calculé par rapport à": ["€ difference compared with", "€-Differenz im Vergleich zu", "Diferencia en € respecto a", "Differenza in € rispetto a", "Verschil in € ten opzichte van", "Diferença em € em relação a", "Różnica w € względem"],
     "La station la moins chère": ["The cheapest station", "Der günstigsten Tankstelle", "La estación más barata", "Il distributore più economico", "Het goedkoopste tankstation", "O posto mais barato", "Najtańszej stacji"],
     "La première station de la liste": ["The first station in the list", "Der ersten Tankstelle der Liste", "La primera estación de la lista", "Il primo distributore dell'elenco", "Het eerste tankstation in de lijst", "O primeiro posto da lista", "Pierwszej stacji na liście"],
+    "Enseignes": ["Brands", "Marken", "Marcas", "Marchi", "Merken", "Marcas", "Marki"],
+    "Enseignes affichées (vide = toutes)": ["Brands shown (empty = all)", "Angezeigte Marken (leer = alle)", "Marcas mostradas (vacío = todas)", "Marchi mostrati (vuoto = tutti)", "Getoonde merken (leeg = alle)", "Marcas mostradas (vazio = todas)", "Wyświetlane marki (puste = wszystkie)"],
+    "Inclure les stations sans enseigne identifiée": ["Include stations with no identified brand", "Tankstellen ohne erkannte Marke einbeziehen", "Incluir estaciones sin marca identificada", "Includi i distributori senza marchio identificato", "Tankstations zonder herkend merk meenemen", "Incluir postos sem marca identificada", "Uwzględnij stacje bez rozpoznanej marki"],
+    "Moins cher de tes enseignes": ["Cheapest of your brands", "Günstigste deiner Marken", "La más barata de tus marcas", "Il più economico dei tuoi marchi", "Goedkoopste van jouw merken", "O mais barato das tuas marcas", "Najtańsza z twoich marek"],
+    "{n} enseignes": ["{n} brands", "{n} Marken", "{n} marcas", "{n} marchi", "{n} merken", "{n} marcas", "{n} marki"],
+    "Filtre enseignes : {b}": ["Brand filter: {b}", "Markenfilter: {b}", "Filtro de marcas: {b}", "Filtro marchi: {b}", "Merkfilter: {b}", "Filtro de marcas: {b}", "Filtr marek: {b}"],
+    " + sans enseigne": [" + unbranded", " + ohne Marke", " + sin marca", " + senza marchio", " + zonder merk", " + sem marca", " + bez marki"],
   };
   let LANG = "fr", NUMLOC = "fr-FR";
   const langOf = (hass, c) => { const l = String((c && c.language) || (hass && ((hass.locale && hass.locale.language) || hass.language)) || navigator.language || "en").toLowerCase().split(/[-_]/)[0]; return l === "fr" || HOLM_LANGS.includes(l) ? l : "en"; };
@@ -153,7 +160,7 @@
     if (o.selector && o.selector.select && o.name !== "language") o.selector = { ...o.selector, select: { ...o.selector.select, options: (o.selector.select.options || []).map((op) => (typeof op === "string" ? op : { ...op, label: _(op.label) })) } };
     if (o.name === "language" && o.selector && o.selector.select) o.selector = { ...o.selector, select: { ...o.selector.select, options: o.selector.select.options.map((op) => (op.value ? op : { ...op, label: _("Automatique (profil)") })) } };
     return o; });
-  const VERSION = "1.7.1";
+  const VERSION = "1.8.0";
   const FUEL_COLOR = { gazole: "245,158,11", e10: "34,197,94", sp98: "59,130,246", sp95: "6,182,212", e85: "132,204,22", gplc: "168,85,247" };
   const SERVICE_ICON = [
     [/lavage/i, "mdi:car-wash"], [/boutique|alimentaire/i, "mdi:basket"], [/gonflage/i, "mdi:tire"], [/toilette/i, "mdi:toilet"],
@@ -268,6 +275,7 @@
         if (!picked.length) picked = [zones.find((z) => this._config.zone && z.zone === this._config.zone) || zones[0]].filter(Boolean);
         this._zones = picked;
         this._zone = picked.length > 1 ? HolmFuelCard.merge(picked) : picked[0] || null;
+        if (this._zone) this._zone = HolmFuelCard.brandFilter(this._zone, this._config.brands, this._config.include_unbranded);
         this._error = zones.length ? null : _("Aucune zone configurée : ajoute l'intégration Carburant HOLM.");
         if (this._zone) {
           const allowed = this._config.fuels && this._config.fuels.length ? this._zone.fuels.filter((f) => this._config.fuels.includes(f.key)) : this._zone.fuels;
@@ -321,6 +329,35 @@
         fuels, stations: [...byId.values()], stats, history, favorites: [...new Set(zs.flatMap((z) => z.favorites))],
         stations_history: Object.assign({}, ...zs.map((z) => z.favorites_history || {}), ...zs.map((z) => z.stations_history || {})),
         updated: zs.map((z) => z.updated).filter(Boolean).sort()[0] };
+    }
+    // filtre par enseigne propre à la carte (#18) : classement, meilleur prix et moyenne recalculés
+    // sur les seules enseignes choisies (la courbe et la tendance restent celles de toute la zone)
+    static brandFilter(z, brands, incl) {
+      if (!brands || !brands.length) return z;
+      const ok = (s) => (s.brand_key && s.brand_key !== "_none" ? brands.includes(s.brand_key) : incl !== false);
+      const lim = Date.now() - (z.max_age_days || 7) * 86400000;
+      const stations = z.stations.map((s) => ({ ...s, fuels: Object.fromEntries(Object.entries(s.fuels || {}).map(([k, f]) => [k, { ...f, rank: null }])) }));
+      const byId = new Map(stations.map((s) => [s.id, s]));
+      const stats = {};
+      z.fuels.forEach(({ key }) => {
+        const ids = stations.filter((s) => { const f = s.fuels[key]; return s.in_zone !== false && ok(s) && f && f.price != null && !(f.updated && new Date(f.updated) < lim); }).map((s) => s.id);
+        ids.sort((a, b) => (byId.get(a).fuels[key].price - byId.get(b).fuels[key].price) || ((byId.get(a).distance ?? 999) - (byId.get(b).distance ?? 999)));
+        ids.forEach((id, i) => { byId.get(id).fuels[key].rank = i + 1; });
+        const prices = ids.map((id) => byId.get(id).fuels[key].price), prev = z.stats[key] || {};
+        stats[key] = ids.length ? { count: ids.length, best: ids[0], best_price: prices[0], average: prices.reduce((a, b) => a + b, 0) / prices.length, max: Math.max(...prices), ranking: ids,
+          trend_7d: prev.trend_7d, trend_1d: prev.trend_1d } : { count: 0, ranking: [] };
+      });
+      return { ...z, stations, stats, brands, include_unbranded: incl !== false };
+    }
+    // pastille « filtre enseignes » (carte ou zone) affichée dans l'en-tête
+    _brandChip(mini) {
+      const z = this._zone, keys = z.brands || [];
+      if (!keys.length) return "";
+      const lbl = {};
+      z.stations.forEach((s) => { if (s.brand_key) lbl[s.brand_key] ||= s.brand_label || s.brand; });
+      const names = keys.map((k) => lbl[k] || k.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
+      const all = names.join(", ") + (z.include_unbranded === false ? "" : _(" + sans enseigne"));
+      return `<span class="bf" title="${esc(_("Filtre enseignes : {b}", { b: all }))}"><ha-icon icon="mdi:filter-variant"></ha-icon>${mini ? names.length : esc(names.length <= 2 ? names.join(", ") : _("{n} enseignes", { n: names.length }))}</span>`;
     }
     // ville, ou adresse + ville quand deux stations portent le même nom (ex. deux « Super U Poitiers »)
     _where(s) {
@@ -429,7 +466,7 @@
         hero = `<div class="hero">
           <div class="logo big">${this._logo(best)}</div>
           <div class="hi">
-            <div class="crown"><ha-icon icon="mdi:trophy"></ha-icon>${z.mobile ? _("Moins cher à proximité") : z.multi ? _("Moins cher de vos zones") : _("Moins cher de la zone")}</div>
+            <div class="crown"><ha-icon icon="mdi:trophy"></ha-icon>${z.mobile ? _("Moins cher à proximité") : (z.brands || []).length ? _("Moins cher de tes enseignes") : z.multi ? _("Moins cher de vos zones") : _("Moins cher de la zone")}</div>
             <div class="hn">${esc(best.name)}</div>
             <div class="hs">${esc(this._where(best))}${best.distance != null ? ` · ${km(best.distance)}` : ""}</div>
           </div>
@@ -462,7 +499,7 @@
           <div class="head">
             <div class="hic"><ha-icon icon="mdi:gas-station"></ha-icon></div>
             <div class="ht"><div class="title">${esc(title)}</div>
-              <div class="sub">${z.mobile ? `<ha-icon class="mob" icon="mdi:crosshairs-gps"></ha-icon>${z.tracker_name && !String(z.zone).includes(z.tracker_name) ? `${_("autour de {n}", { n: esc(z.tracker_name) })} · ` : ""}` : ""}${_("{n} stations", { n: st.count || 0 })} · ${z.multi ? _("{n} zones", { n: z.multi }) : `${String(z.radius).replace(".", ",")} km`} · ${ago(z.updated)}</div></div>
+              <div class="sub">${this._brandChip()}${z.mobile ? `<ha-icon class="mob" icon="mdi:crosshairs-gps"></ha-icon>${z.tracker_name && !String(z.zone).includes(z.tracker_name) ? `${_("autour de {n}", { n: esc(z.tracker_name) })} · ` : ""}` : ""}${_("{n} stations", { n: st.count || 0 })} · ${z.multi ? _("{n} zones", { n: z.multi }) : `${String(z.radius).replace(".", ",")} km`} · ${ago(z.updated)}</div></div>
             <button class="ref" title="${_("Actualiser")}"><ha-icon icon="mdi:refresh"></ha-icon></button>
           </div>
           <div class="tabs">${tabs}</div>
@@ -526,7 +563,7 @@
       root.innerHTML = `<style>${HolmFuelCard.css()}</style>
       <ha-card class="compact" style="--c:${col}">
         <div class="wrap cw">
-          <div class="chead"><ha-icon icon="${z.mobile ? "mdi:crosshairs-gps" : "mdi:gas-station"}"></ha-icon><span class="ct">${esc(cfg.title || _("Stations {z}", { z: z.zone }))}</span>${pills}${this._viewBtns(true)}<button class="ref cref" title="${_("Actualiser")}"><ha-icon icon="mdi:refresh"></ha-icon></button></div>
+          <div class="chead"><ha-icon icon="${z.mobile ? "mdi:crosshairs-gps" : "mdi:gas-station"}"></ha-icon><span class="ct">${esc(cfg.title || _("Stations {z}", { z: z.zone }))}</span>${this._brandChip(true)}${pills}${this._viewBtns(true)}<button class="ref cref" title="${_("Actualiser")}"><ha-icon icon="mdi:refresh"></ha-icon></button></div>
           ${view === "map" ? this._mapBox() : `<div class="ctab"><div class="cth">${[["", ""], ["distance", _("Station")], ["price", tko ? _("Plein ({v} L)", { v: tk }) : tk ? _("Prix · plein") : _("Prix")], ["updated", _("MàJ")]].map(([k, l]) => k ? `<button class="cs${sm === k ? " on" : ""}" data-s="${k}" title="${_("Trier")}">${_(l)}${sm === k ? " ▾" : ""}</button>` : "<span></span>").join("")}</div>${rows || `<div class="none">${_("Aucune station.")}</div>`}</div>`}
         </div>
       </ha-card>`;
@@ -832,6 +869,9 @@
       .ht { flex: 1; min-width: 0; }
       .title { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .sub { font-size: 11.5px; color: var(--tx2); margin-top: 2px; }
+      .bf { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 5px; margin-right: 6px; border-radius: 99px; background: rgba(var(--c), .16); color: rgb(var(--c)); font-weight: 600; font-size: 10.5px; line-height: 16px; vertical-align: 1px; white-space: nowrap; }
+      .bf ha-icon { --mdc-icon-size: 12px; }
+      .chead .bf { margin: 0; flex: none; }
       .ref { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--ink),.06); color: var(--tx2); }
       .ref.spin ha-icon { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
       .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
@@ -1049,6 +1089,11 @@
       try { zones = (await this._hass.callWS({ type: "carburant_holm/data", history_days: 1 })).zones || []; } catch (e) { /* */ }
       const fuels = [];
       zones.forEach((z) => z.fuels.forEach((f) => { if (!fuels.some((x) => x.value === f.key)) fuels.push({ value: f.key, label: f.label }); }));
+      // enseignes présentes dans les zones (les plus représentées d'abord), puis celles déjà choisies (#18)
+      const bc = {}, bl = {}, seen = new Set();
+      zones.forEach((z) => z.stations.forEach((s) => { if (seen.has(s.id)) return; seen.add(s.id); if (s.in_zone === false || !s.brand_key || s.brand_key === "_none") return; bc[s.brand_key] = (bc[s.brand_key] || 0) + 1; bl[s.brand_key] ||= s.brand_label || s.brand; }));
+      const brands = Object.keys(bc).sort((a, b) => bc[b] - bc[a] || bl[a].localeCompare(bl[b])).map((k) => ({ value: k, label: `${bl[k]} (${bc[k]})` }));
+      (this._config.brands || []).forEach((k) => { if (!bc[k]) brands.push({ value: k, label: k.replace(/_/g, " ") }); });
       const f = document.createElement("ha-form");
       f.hass = this._hass;
       f.schema = locSchema([
@@ -1069,6 +1114,10 @@
           { type: "grid", name: "", schema: [{ name: "show_map", selector: { boolean: {} } }, { name: "map_height", selector: { number: { min: 160, max: 900, step: 10, mode: "box", unit_of_measurement: "px" } } }] },
           { name: "default_view", selector: { select: { mode: "dropdown", options: [{ value: "list", label: "Liste des stations" }, { value: "map", label: "Carte des stations" }] } } },
         ] },
+        { type: "expandable", name: "", title: "Enseignes", icon: "mdi:filter-variant", schema: [
+          { name: "brands", selector: { select: { multiple: true, mode: "list", options: brands } } },
+          { name: "include_unbranded", selector: { boolean: {} } },
+        ] },
         { type: "expandable", name: "", title: "Plein et réservoirs", icon: "mdi:gas-station-outline", schema: [
           { type: "grid", name: "tank_sizes", schema: fuels.map((x) => ({ name: x.value, selector: { number: { min: 1, max: 300, step: 1, mode: "box", unit_of_measurement: "L" } } })) },
           { name: "tank_display", selector: { select: { mode: "dropdown", options: [{ value: "both", label: "Prix au litre et coût du plein" }, { value: "tank_only", label: "Coût du plein seulement" }, { value: "per_liter", label: "Prix au litre seulement" }] } } },
@@ -1076,17 +1125,19 @@
         ] },
       ]);
       const L = { language: _("Langue"), sort: _("Tri des stations"), entry_ids: _("Zones (une ou plusieurs, réunies dans la carte)"), station_click: _("Clic sur une station"), entry_id: _("Zone"), title: _("Titre (optionnel)"), fuel: _("Carburant affiché par défaut"), rows: _("Stations dans le classement"), fuels: _("Onglets carburants (vide = tous)"), show_chart: _("Courbe de tendance"), chart_values: _("Valeurs sur la courbe"), show_favorites: _("Afficher mes favorites"), layout: _("Présentation"), theme: _("Apparence"), favorites_only: _("Compacte : uniquement mes favorites") };
-      Object.assign(L, { show_map: _("Afficher le bouton Carte"), map_height: _("Hauteur de la carte (px)"), default_view: _("Vue au départ"), tank_display: _("Affichage des prix"), tank_delta_ref: _("Écart en € calculé par rapport à") });
+      Object.assign(L, { show_map: _("Afficher le bouton Carte"), map_height: _("Hauteur de la carte (px)"), default_view: _("Vue au départ"), tank_display: _("Affichage des prix"), tank_delta_ref: _("Écart en € calculé par rapport à"), brands: _("Enseignes affichées (vide = toutes)"), include_unbranded: _("Inclure les stations sans enseigne identifiée") });
       const FL = Object.fromEntries(fuels.map((x) => [x.value, _("Réservoir {f} (L)", { f: x.label })]));
       f.computeLabel = (s) => (L[s.name] ? _(L[s.name]) : FL[s.name] || s.name);
       const cfg0 = { ...this._config };
       if (!cfg0.entry_ids && cfg0.entry_id) cfg0.entry_ids = [cfg0.entry_id];
-      f.data = { layout: "full", theme: "auto", rows: 6, show_chart: true, chart_values: true, show_favorites: true, station_click: cfg0.layout === "compact" ? "maps" : "details", show_map: true, default_view: "list", tank_display: "both", tank_delta_ref: "best", ...cfg0 };
+      f.data = { layout: "full", theme: "auto", rows: 6, show_chart: true, chart_values: true, show_favorites: true, station_click: cfg0.layout === "compact" ? "maps" : "details", show_map: true, default_view: "list", tank_display: "both", tank_delta_ref: "best", include_unbranded: true, ...cfg0 };
       f.addEventListener("value-changed", (e) => {
         this._config = { ...e.detail.value };
         delete this._config.entry_id;
         if (!this._config.language) delete this._config.language;
         if (!this._config.entry_ids || !this._config.entry_ids.length) delete this._config.entry_ids;
+        if (!this._config.brands || !this._config.brands.length) delete this._config.brands;
+        if (this._config.include_unbranded !== false) delete this._config.include_unbranded;
         if (this._config.tank_sizes) {
           const t = Object.fromEntries(Object.entries(this._config.tank_sizes).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, Number(v)]));
           if (Object.keys(t).length) this._config.tank_sizes = t; else delete this._config.tank_sizes;
