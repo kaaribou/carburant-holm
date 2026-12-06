@@ -43,7 +43,13 @@ Données officielles : flux instantané v2 du Ministère de l'Économie ([data.e
 |---|---|---|
 | ![Carte complète](docs/images/carte-complete.png) | ![Carte compacte](docs/images/carte-compacte.png) | ![Favorites](docs/images/carte-compacte-favorites.png) |
 
-### 🆕 Nouveautés de la 1.8.0
+### 🆕 Nouveautés de la 1.8.1
+
+- 🗺️ **Carte des stations : encore « Access blocked » chez certains** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)) : quand une autre carte du tableau de bord avait déjà chargé une ancienne version de Leaflet (la bibliothèque de cartes), HOLM Carburant la réutilisait, et cette version n'envoyait pas l'adresse de votre Home Assistant qu'OpenStreetMap exige. La carte charge maintenant toujours sa propre version, sans gêner les autres cartes.
+- 🧩 **« Custom element doesn't exist: holm-fuel-card »** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)) : si une zone ne pouvait pas démarrer (API des prix injoignable au démarrage de Home Assistant…), la carte n'était pas déclarée du tout. Elle l'est maintenant dès le chargement de l'intégration ; elle affiche simplement un message en attendant que la zone démarre.
+- Mise à jour : **redémarrez Home Assistant**, puis rafraîchissez le navigateur (Ctrl+F5).
+
+### Nouveautés de la 1.8.0
 
 - 🏷️ **Filtre par enseigne** ([#18](https://github.com/kaaribou/carburant-holm/issues/18)) : choisissez les enseignes qui vous intéressent (TotalEnergies, E.Leclerc, Intermarché, Système U, Avia…).
   - **Dans la zone** (*Configurer*, étape *Stations favorites et enseignes*) : les capteurs **Meilleur prix** et **Prix moyen**, le classement et la carte de cette zone ne tiennent compte que de ces enseignes. Idéal pour une **zone mobile** : « la station E.Leclerc ou Intermarché la moins chère autour de moi ».
@@ -539,6 +545,8 @@ Réponse : `version` et `zones[]` avec pour chaque zone `entry_id`, `title`, `zo
 | Symptôme | Solution |
 |---|---|
 | *« Le flux de configuration n'a pas pu être chargé »* | Redémarrez Home Assistant après l'installation ; consultez les journaux (`custom_components.carburant_holm`). |
+| La carte des stations affiche « Access blocked » | OpenStreetMap refuse les fonds de carte demandés sans l'adresse du site. Depuis la 1.8.1, la carte l'envoie toujours ; après la mise à jour, rafraîchissez le navigateur (Ctrl+F5), et videz le cache de l'application compagnon si besoin. Un bloqueur de publicité ou une extension « anti-traqueurs » qui supprime l'en-tête Referer peut aussi provoquer ce message : autorisez `tile.openstreetmap.org`, ou choisissez un autre fond avec `map_tiles`. |
+| *« Custom element doesn't exist: holm-fuel-card »* | La carte n'est pas chargée par le navigateur. Vérifiez dans *Paramètres → Appareils et services* que Carburant HOLM est bien chargé, puis rafraîchissez (Ctrl+F5). En mode YAML, la ressource `/carburant_holm/holm-fuel-card.js` est ajoutée automatiquement ; si vous l'avez déclarée vous-même avec une autre adresse, retirez-la. |
 | La courbe dit « l'historique se construit » | Normal les premiers jours : 1 point par jour. La tendance 1 j apparaît le lendemain, celle à 7 j au bout d'une semaine. |
 | Une station n'a pas de nom / de logo | Elle n'est pas (ou mal) renseignée dans OpenStreetMap : ajoutez-y son nom, son enseigne (`brand`, `brand:wikidata`) et l'étiquette `ref:FR:prix-carburants` = identifiant de la station. La correction apparaît au rafraîchissement hebdomadaire. |
 | Un prix semble ancien | Voir l'attribut `updated` / la colonne *MàJ* ; baissez l'âge max dans les options pour l'exclure du classement. |

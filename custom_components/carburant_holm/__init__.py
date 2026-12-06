@@ -14,7 +14,9 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
 from homeassistant.core import CoreState, HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.typing import ConfigType
 
 from .const import CARD_FILENAME, CARD_URL_PATH, DOMAIN, FUELS, VERSION
 from .coordinator import FuelCoordinator
@@ -26,13 +28,13 @@ _WS_KEY = f"{DOMAIN}_ws"
 _CARD_LOCK = f"{DOMAIN}_card_lock"
 
 FuelConfigEntry = ConfigEntry
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: FuelConfigEntry) -> bool:
-    coordinator = FuelCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = coordinator
-
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Carte et API déclarées une fois, avant les zones (#19) : si une zone ne peut pas démarrer
+    (API des prix injoignable au démarrage…), la carte existe quand même et affiche son message,
+    au lieu de « Custom element doesn't exist: holm-fuel-card »."""
     _register_ws(hass)
 
     async def _frontend(_event=None) -> None:
@@ -42,6 +44,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: FuelConfigEntry) -> bool
         await _frontend()
     else:
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _frontend)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: FuelConfigEntry) -> bool:
+    coordinator = FuelCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     unsub = coordinator.async_start_tracking()

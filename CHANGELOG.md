@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1
+- **Carte des stations** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)) : la carte réutilisait `window.L` quand une autre carte avait déjà chargé Leaflet ; une version antérieure à 1.9 ignore l'option `referrerPolicy` des tuiles, qui partaient alors sans en-tête Referer (« Access blocked » d'OpenStreetMap). La carte charge maintenant toujours Leaflet 1.9.4 (réutilisé seulement si `window.L` est déjà en 1.9.4) et rend l'ancienne `window.L` à son propriétaire (`noConflict`).
+- **Carte déclarée dans `async_setup`** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)) : fichier, ressource Lovelace et API WebSocket sont déclarés au chargement de l'intégration, avant le premier rafraîchissement des zones. Une zone qui échoue au démarrage (API injoignable → nouvel essai plus tard) ne laisse plus « Custom element doesn't exist: holm-fuel-card ».
+- README : deux nouvelles entrées de dépannage.
+
 ## 1.8.0
 - **Filtre par enseigne** ([#18](https://github.com/kaaribou/carburant-holm/issues/18)) :
   - **Zone** : nouveaux réglages *Enseignes retenues pour le meilleur prix* et *Inclure les stations sans enseigne identifiée* (étape « Stations favorites et enseignes » de l'assistant et des options). Meilleur prix, prix moyen, classement, `top`, rang et écarts des favorites ne tiennent compte que de ces enseignes. Liste proposée : enseignes présentes dans la zone avec leur nombre de stations, puis les grands réseaux (utile pour une zone mobile).

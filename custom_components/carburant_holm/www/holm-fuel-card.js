@@ -160,7 +160,7 @@
     if (o.selector && o.selector.select && o.name !== "language") o.selector = { ...o.selector, select: { ...o.selector.select, options: (o.selector.select.options || []).map((op) => (typeof op === "string" ? op : { ...op, label: _(op.label) })) } };
     if (o.name === "language" && o.selector && o.selector.select) o.selector = { ...o.selector, select: { ...o.selector.select, options: o.selector.select.options.map((op) => (op.value ? op : { ...op, label: _("Automatique (profil)") })) } };
     return o; });
-  const VERSION = "1.8.0";
+  const VERSION = "1.8.1";
   const FUEL_COLOR = { gazole: "245,158,11", e10: "34,197,94", sp98: "59,130,246", sp95: "6,182,212", e85: "132,204,22", gplc: "168,85,247" };
   const SERVICE_ICON = [
     [/lavage/i, "mdi:car-wash"], [/boutique|alimentaire/i, "mdi:basket"], [/gonflage/i, "mdi:tire"], [/toilette/i, "mdi:toilet"],
@@ -180,10 +180,20 @@
   const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
   let leafletP = null;
   const loadLeaflet = () => (leafletP ||= Promise.all([
-    window.L && window.L.map && window.L.divIcon ? Promise.resolve(window.L) : new Promise((res, rej) => {
+    // notre propre Leaflet 1.9.4 (#19) : une autre carte peut avoir déjà chargé une version plus ancienne dans
+    // window.L, sans l'option referrerPolicy ; les tuiles partaient alors sans Referer (« Access blocked » d'OpenStreetMap).
+    // L'ancienne window.L est rendue à son propriétaire (noConflict).
+    window.L && window.L.version === "1.9.4" && window.L.map ? Promise.resolve(window.L) : new Promise((res, rej) => {
+      const had = "L" in window;
       const s = document.createElement("script");
       s.src = LEAFLET + "leaflet.js"; s.async = true;
-      s.onload = () => (window.L ? res(window.L) : rej(new Error("Leaflet"))); s.onerror = rej;
+      s.onload = () => {
+        const L = window.L;
+        if (!L || !L.map) return rej(new Error("Leaflet"));
+        if (had && typeof L.noConflict === "function") L.noConflict();
+        res(L);
+      };
+      s.onerror = rej;
       document.head.appendChild(s);
     }),
     fetch(LEAFLET + "leaflet.css").then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))),

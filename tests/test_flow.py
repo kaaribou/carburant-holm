@@ -83,3 +83,19 @@ async def test_filtre_enseignes_assistant_et_capteur(hass: HomeAssistant, fakes)
     coord = entry.runtime_data
     assert coord.data["stats"]["gazole"]["count"] == 0   # aucune station E.Leclerc : pas de meilleur prix
     assert list(coord.best_by_brand("gazole")) == ["Système U"]
+
+
+async def test_carte_declaree_meme_si_la_zone_ne_demarre_pas(hass: HomeAssistant, fakes):
+    """#19 : API injoignable au démarrage → la zone réessaie plus tard, mais la carte est déjà servie."""
+    from homeassistant.config_entries import ConfigEntryState
+    from custom_components.carburant_holm.api import FuelApiError
+    zone_mock, _ = fakes
+    zone_mock.side_effect = FuelApiError("hors ligne")
+    entry = MockConfigEntry(domain=DOMAIN, title="Carburant Maison", data={}, options={
+        "zone_name": "Maison", "latitude": 50.63, "longitude": 3.06, "radius_km": 5, "fuels": ["gazole"]})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert hass.data.get("carburant_holm_card") is True
+    assert hass.data.get("carburant_holm_ws") is True
