@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2
+- **Carte des stations au-dessus de la barre de navigation** ([#20](https://github.com/kaaribou/carburant-holm/issues/20)) : les couches de Leaflet (z-index 400 à 800) n'étaient enfermées dans aucun contexte d'empilement et passaient devant les barres fixes du tableau de bord (holm-navbar-card…). Le conteneur `.mapw` crée maintenant son propre contexte (`isolation: isolate; z-index: 0`).
+- README : nouvelle entrée de dépannage.
+
 ## 1.8.1
 - **Carte des stations** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)) : la carte réutilisait `window.L` quand une autre carte avait déjà chargé Leaflet ; une version antérieure à 1.9 ignore l'option `referrerPolicy` des tuiles, qui partaient alors sans en-tête Referer (« Access blocked » d'OpenStreetMap). La carte charge maintenant toujours Leaflet 1.9.4 (réutilisé seulement si `window.L` est déjà en 1.9.4) et rend l'ancienne `window.L` à son propriétaire (`noConflict`).
 - **Carte déclarée dans `async_setup`** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)) : fichier, ressource Lovelace et API WebSocket sont déclarés au chargement de l'intégration, avant le premier rafraîchissement des zones. Une zone qui échoue au démarrage (API injoignable → nouvel essai plus tard) ne laisse plus « Custom element doesn't exist: holm-fuel-card ».

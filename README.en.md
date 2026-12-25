@@ -48,7 +48,12 @@ Official data: instant feed v2 of the French Ministry of the Economy ([data.econ
 
 *Screenshots in French — the card follows the language of your Home Assistant profile.*
 
-### 🆕 What's new in 1.8.1
+### 🆕 What's new in 1.8.2
+
+- 🗺️ **The station map no longer draws over the navigation bar** ([#20](https://github.com/kaaribou/carburant-holm/issues/20)): when scrolling the dashboard, the map (and the “Leaflet | © OpenStreetMap” credit) was drawn in front of a fixed navigation bar at the bottom of the screen. It now stays in place, behind it.
+- Update: refresh your browser (Ctrl+F5); in the mobile app, reset the frontend cache.
+
+### What's new in 1.8.1
 
 - 🗺️ **Station map: still “Access blocked” for some** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)): when another card on the dashboard had already loaded an older version of Leaflet (the map library), HOLM Carburant reused it, and that version did not send your Home Assistant's address, which OpenStreetMap requires. The card now always loads its own version, without disturbing other cards.
 - 🧩 **“Custom element doesn't exist: holm-fuel-card”** ([#19](https://github.com/kaaribou/carburant-holm/issues/19)): if a zone could not start (price API unreachable at Home Assistant startup…), the card was not declared at all. It now is as soon as the integration loads; it simply shows a message until the zone starts.
@@ -552,6 +557,7 @@ Response: `version` and `zones[]` with, for each zone, `entry_id`, `title`, `zon
 | *“Config flow could not be loaded”* | Restart Home Assistant after installing; check the logs (`custom_components.carburant_holm`). |
 | The station map shows “Access blocked” | OpenStreetMap refuses map tiles requested without the site's address. Since 1.8.1 the card always sends it; after updating, refresh the browser (Ctrl+F5), and clear the companion app cache if needed. An ad blocker or “anti-tracking” extension that strips the Referer header can also cause this message: allow `tile.openstreetmap.org`, or pick another background with `map_tiles`. |
 | *“Custom element doesn't exist: holm-fuel-card”* | The browser hasn't loaded the card. Check in *Settings → Devices & services* that Carburant HOLM is loaded, then refresh (Ctrl+F5). In YAML mode, the `/carburant_holm/holm-fuel-card.js` resource is added automatically; if you declared it yourself with another address, remove it. |
+| The station map draws over the navigation bar | Fixed in 1.8.2 ([#20](https://github.com/kaaribou/carburant-holm/issues/20)): update and refresh (Ctrl+F5). |
 | The curve says “the history builds up” | Normal for the first days: 1 point per day. The 1-day trend appears the next day, the 7-day one after a week. |
 | A station has no name / logo | It isn't (or is badly) entered in OpenStreetMap: add its name, brand (`brand`, `brand:wikidata`) and the `ref:FR:prix-carburants` tag = station ID. The fix shows at the weekly refresh. |
 | A price looks old | See the `updated` attribute / the *Upd.* column; lower the max age in the options to exclude it from the ranking. |

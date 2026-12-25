@@ -160,7 +160,7 @@
     if (o.selector && o.selector.select && o.name !== "language") o.selector = { ...o.selector, select: { ...o.selector.select, options: (o.selector.select.options || []).map((op) => (typeof op === "string" ? op : { ...op, label: _(op.label) })) } };
     if (o.name === "language" && o.selector && o.selector.select) o.selector = { ...o.selector, select: { ...o.selector.select, options: o.selector.select.options.map((op) => (op.value ? op : { ...op, label: _("Automatique (profil)") })) } };
     return o; });
-  const VERSION = "1.8.1";
+  const VERSION = "1.8.2";
   const FUEL_COLOR = { gazole: "245,158,11", e10: "34,197,94", sp98: "59,130,246", sp95: "6,182,212", e85: "132,204,22", gplc: "168,85,247" };
   const SERVICE_ICON = [
     [/lavage/i, "mdi:car-wash"], [/boutique|alimentaire/i, "mdi:basket"], [/gonflage/i, "mdi:tire"], [/toilette/i, "mdi:toilet"],
@@ -1039,7 +1039,7 @@
       .vb.on { color: #fff; background: rgba(var(--c), .55); }
       .sec .vsw + * { margin-left: 0; }
       /* ---------- carte des stations ---------- */
-      .mapw { position: relative; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(var(--ink),.08); background: rgba(var(--ink),.04); }
+      .mapw { position: relative; isolation: isolate; z-index: 0; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(var(--ink),.08); background: rgba(var(--ink),.04); }
       .map { position: absolute; inset: 0; background: transparent; font: inherit; }
       .mapmsg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--tx2); padding: 12px; text-align: center; }
       .map .leaflet-container, .map.leaflet-container { background: transparent; font: inherit; }
